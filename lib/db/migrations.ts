@@ -1,6 +1,7 @@
-import { Kysely, Migration } from "kysely";
+import { Kysely } from "kysely";
+import { Migrator } from "kysely/migration";
+import type { Migration } from "kysely/migration";
 import { getDb } from ".";
-import { Migrator } from "kysely";
 
 const migrations: Record<string, Migration> = {
   "001": {
@@ -45,6 +46,18 @@ const migrations: Record<string, Migration> = {
       await db.schema.dropTable("account").execute();
       await db.schema.dropTable("auth_session").execute();
       await db.schema.dropTable("auth_state").execute();
+    },
+  },
+  "002": {
+    async up(db: Kysely<unknown>) {
+      await db.schema
+        .createTable("ingest_cursor")
+        .addColumn("key", "text", (col) => col.primaryKey())
+        .addColumn("seq", "integer", (col) => col.notNull())
+        .execute();
+    },
+    async down(db: Kysely<unknown>) {
+      await db.schema.dropTable("ingest_cursor").execute();
     },
   },
 };
